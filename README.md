@@ -49,6 +49,7 @@ that box has *enabled* in `~/tutor-venv/bin/tutor plugins list`; p then gained
 | ost2_email_ratelimit | ● | ● | ● | `common/` |
 | ost2_forum_sort_fix | ● | ● | ● | `common/` |
 | ost2_handouts | ● | ● | ● | `common/` |
+| ost2_legacy_course_catalog | | | | `common/` — Verawood only (no-op on Teak); see the Verawood section |
 | password_policy | ● | ● | ● | `common/` |
 | registration_custom_fields | ● | ● | ● | `dev/`, `p/`, `beta/` (dev=p=beta) — country **required** |
 | enable_instructor_certificate_management | ● | ● | ● | `common/` |
@@ -143,6 +144,7 @@ per the `dev/` capture). Once dev is re-verified, the dev=p=beta rows are candid
 - **ost2_bulk_email_from** — set `BULK_EMAIL_DEFAULT_FROM_EMAIL` to the box's SMTP mailbox, so instructor bulk email is From the account that sends it instead of `CONTACT_EMAIL` (info@, which Gmail rewrote anyway because it is not a Send-mail-as alias). Transactional mail (`DEFAULT_FROM_EMAIL`) is unchanged. Settings-only — `tutor plugins enable` + restart lms-worker (and lms/cms).
 - **ost2_forum_sort_fix** — force-install the forum fork with the MySQL child-comment sort fix.
 - **ost2_handouts** — course handouts fix.
+- **ost2_legacy_course_catalog** — Verawood only: drop tutor-mfe's catalog MFE so the legacy `/` and `/courses` pages (and the discovery plugins on them) stay in use.
 - **password_policy** — `AUTH_PASSWORD_VALIDATORS` (min length 18, no complexity, max 128) + longer generated passwords so OAuth signups don't 400.
 - **registration_custom_fields** — custom registration fields. Age and Country/Region required on all three boxes (country picks the account's country Leaderboard). Settings-only — `tutor config save` + `tutor local restart lms`.
 - **enable_instructor_certificate_management** — show the instructor-dashboard **Certificates** tab (`/courses/<id>/instructor#view-certificates`) to course-team **Admins** (`CourseInstructorRole`), not only to global site staff. Sets `FEATURES["ENABLE_CERTIFICATES_INSTRUCTOR_MANAGE"] = True`, because `instructor_dashboard.py` gates that section on `access['admin']`, which is Django's site-wide `request.user.is_staff` despite the name. The certificate endpoints in `instructor/permissions.py` are already `is_staff | HasAccessRule('instructor')`, so this only reveals UI the course Admin was already authorized to use — it does not widen who may call those endpoints. Effect is per-course (only where they hold Admin). Does **not** enable the bulk Generate/Regenerate panel — that is a separate flag, `CERTIFICATES_INSTRUCTOR_GENERATION`, left off.
@@ -284,6 +286,47 @@ The `ost2_forum_sort_fix`, `ost2_authn_mfe_fork`, `ost2_authoring_mfe_fork`, and
 — changing those needs the corresponding `tutor images build` (mfe / openedx), not just
 a restart. `ost2_markdown_xblock_parse_xml` likewise patches a python package inside the
 `openedx` image, so it needs `tutor images build openedx` + `tutor local start -d`.
+
+## Verawood (branch `verawood_1_port_plugins`)
+
+This branch holds the plugins ported to Open edX Verawood (Tutor 22). Do not deploy it on
+the Teak boxes: the forum pin and the discovery sort need Verawood's packages. Checked on the
+GCP upgrade clone `upg.ost2.fyi` (a copy of dev) on 2026-12-19, in an openedx image built with
+these plugins enabled.
+
+Changed for Verawood:
+- `ost2_forum_sort_fix` pins the Verawood forum fork (0.4.2.post1 + OST2's three fixes).
+- `ost2_course_discovery_sort` now wraps edx-search 5's `MeilisearchEngine.search` and passes
+  `sort_by`. The Teak copy of that method dropped edx-search 5's `sort_by`/`is_multivalue`.
+  edx-search 5 also resets the index's sortable attributes to its `INDEX_SORTABLES` list, so the
+  plugin adds its sort fields there.
+- `ost2_courses_hide_completed` adds its exclusion in a wrapper of the same engine method. The
+  Teak copy of `course_discovery_search()` made `/search/course_discovery/` return 500 on
+  Verawood. A new init task makes `_pk` filterable on the existing index, so no reindex is needed.
+- New `common/ost2_legacy_course_catalog.py` drops tutor-mfe's catalog MFE. Without it, `/` and
+  `/courses` 301 to `apps.<host>/catalog/` and the two discovery plugins never run.
+
+Checked on upg and working:
+- password_policy, ost2_disable_survey_report, ost2_email_ratelimit (lms+cms),
+  enable_instructor_certificate_management, enable_sso, set_parental_consent_age_limit,
+  YTAPI_Plugin, registration_custom_fields (Age required in the registration form),
+  disable_markdown_safemode, ost2_markdown_xblock_parse_xml (patched at build),
+  ost2_default_grading_policy (cms), disable_studio_course_pagination (MFE config),
+  ost2_handouts (course app registered; build-time gates applied)
+- Routes: ost2_help_page, ost2_lil_stranger (+ `_other_hosts` on studio and apps),
+  ost2_report_inappropriate_content, ost2_report_missing_accomplishments,
+  ost2_unstarted_enrollment_guard, ost2_student_grade_lookup, ost2_gamification_faq_static,
+  ost2_mfe_media_proxy (`/media` on the apps host)
+- ost2_course_discovery_sort and ost2_courses_hide_completed, after the changes above
+- The legacy-template half of ost2_forum_profile_links
+
+Not yet checked:
+- The MFE-fork plugins wait for the MFE port: authn, authoring, communications, discussions,
+  learner_dashboard and learning; ost2_mfe_bookworm_base; the discussions half of
+  ost2_forum_profile_links; and beta's ost2_timing_feedback_midclass_nudge.
+- GoogleAnalytics4Plugin and ost2_ga4_conversions are left off the clone.
+- p/beta-only plugins not on dev: ost2_bulk_email_from, ost2_search_unreleased_for_staff.
+- Flows that need a logged-in browser, like submitting the report forms.
 
 ## Host scripts (`host-scripts/`)
 
