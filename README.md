@@ -319,6 +319,7 @@ Checked on upg and working:
   ost2_mfe_media_proxy (`/media` on the apps host)
 - ost2_course_discovery_sort and ost2_courses_hide_completed, after the changes above
 - The legacy-template half of ost2_forum_profile_links
+- ost2_forum_sort_fix: the image installs the fork commit; Learners list and reply order checked in the LMS shell
 
 Not yet checked:
 - The MFE-fork plugins wait for the MFE port: authn, authoring, communications, discussions,
