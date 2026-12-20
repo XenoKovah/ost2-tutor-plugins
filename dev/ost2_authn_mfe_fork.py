@@ -23,6 +23,7 @@ from tutormfe.hooks import MFE_APPS
 @MFE_APPS.add()
 def _ost2_authn_password18(mfes):
     mfes["authn"]["repository"] = "https://github.com/XenoKovah/frontend-app-authn.git"
-    mfes["authn"]["version"] = "teak3_2_registration-age-country-help"
+    # Verawood: teak3_2_registration-age-country-help ported onto release/verawood.2.
+    mfes["authn"]["version"] = "verawood_1_port_teak3_stack"
     mfes["authn"]["refs"] = "https://api.github.com/repos/XenoKovah/frontend-app-authn/git/refs/heads"
     return mfes
