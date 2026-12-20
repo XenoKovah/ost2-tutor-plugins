@@ -326,10 +326,21 @@ Checked on upg and working:
 
 Not yet checked:
 - The MFE-fork plugins wait for the MFE port: authn, authoring, communications, discussions,
-  learner_dashboard and learning; ost2_mfe_bookworm_base; and beta's
-  ost2_timing_feedback_midclass_nudge.
-- GoogleAnalytics4Plugin and ost2_ga4_conversions are left off the clone.
-- p/beta-only plugins not on dev: ost2_bulk_email_from, ost2_search_unreleased_for_staff.
+  learner_dashboard and learning; and beta's ost2_timing_feedback_midclass_nudge.
+- p/beta-only plugin not on dev: ost2_search_unreleased_for_staff.
+
+Checked 2026-12-20 (p-only plugins):
+- ost2_bulk_email_from (p copy) and set_default_enrollment are enabled on upg: Tutor 22 still
+  renders the `lms-env` patch, and Verawood still reads `COURSE_MODE_DEFAULTS` and
+  `BULK_EMAIL_DEFAULT_FROM_EMAIL`.
+- sitemap_seo works but stays OFF on upg (like dev: a copy of p's data must not invite
+  crawlers). Its builder, run in upg's LMS shell, listed 46 URLs including 43 course About pages.
+- GoogleAnalytics4Plugin and ost2_ga4_conversions stay OFF on upg so its traffic doesn't reach
+  p's GA4 property; enable them at cutover. Verawood's LMS templates and MFE bundles still read
+  `GOOGLE_ANALYTICS_4_ID`, and the `REGISTER_USER` and `ENROLL_STATUS_CHANGE` signals the
+  conversions plugin hooks are still sent.
+- ost2_mfe_bookworm_base is obsolete: Verawood's MFE image already builds on
+  `node:24-bookworm-slim`. p's `OST2_MFE_NPM_TUNING` throttle isn't needed on upg.
 - Flows that need a logged-in browser, like submitting the report forms.
 
 ## Host scripts (`host-scripts/`)
