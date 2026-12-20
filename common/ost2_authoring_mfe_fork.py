@@ -34,10 +34,11 @@ tutor-mfe's MFE_APPS filter. It does NOT patch source. After enabling:
 """
 from tutormfe.hooks import MFE_APPS
 
-__version__ = "1.7.0"
+__version__ = "2.0.0"
 
 _REPOSITORY = "https://github.com/XenoKovah/frontend-app-authoring.git"
-_VERSION = "teak3_9_add-component-menu"
+# Verawood: teak3_9_add-component-menu ported onto release/verawood.2.
+_VERSION = "verawood_1_port_teak3_stack"
 
 
 @MFE_APPS.add()

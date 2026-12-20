@@ -28,7 +28,8 @@ from tutormfe.hooks import MFE_APPS
 @MFE_APPS.add()
 def _ost2_communications_bulk_email_exclusions(mfes):
     mfes["communications"]["repository"] = "https://github.com/XenoKovah/frontend-app-communications.git"
-    mfes["communications"]["version"] = "teak3_2_bulk_email_plaintext_body"
+    # Verawood: teak3_2_bulk_email_plaintext_body ported onto release/verawood.2.
+    mfes["communications"]["version"] = "verawood_1_port_teak3_stack"
     mfes["communications"]["refs"] = (
         "https://api.github.com/repos/XenoKovah/frontend-app-communications/git/refs/heads"
     )
