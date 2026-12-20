@@ -303,6 +303,9 @@ Changed for Verawood:
 - `ost2_courses_hide_completed` adds its exclusion in a wrapper of the same engine method. The
   Teak copy of `course_discovery_search()` made `/search/course_discovery/` return 500 on
   Verawood. A new init task makes `_pk` filterable on the existing index, so no reindex is needed.
+- `ost2_forum_profile_links` 1.2.0: the discussions anchor follows Verawood's `AuthorLabel.jsx`
+  (the learner-posts link is now wrapped in an OverlayTrigger). The legacy link's profile host comes
+  from Tutor config (`MFE_HOST`) at build time, not a hard-coded per-box constant.
 - New `common/ost2_legacy_course_catalog.py` drops tutor-mfe's catalog MFE. Without it, `/` and
   `/courses` 301 to `apps.<host>/catalog/` and the two discovery plugins never run.
 
@@ -323,8 +326,8 @@ Checked on upg and working:
 
 Not yet checked:
 - The MFE-fork plugins wait for the MFE port: authn, authoring, communications, discussions,
-  learner_dashboard and learning; ost2_mfe_bookworm_base; the discussions half of
-  ost2_forum_profile_links; and beta's ost2_timing_feedback_midclass_nudge.
+  learner_dashboard and learning; ost2_mfe_bookworm_base; and beta's
+  ost2_timing_feedback_midclass_nudge.
 - GoogleAnalytics4Plugin and ost2_ga4_conversions are left off the clone.
 - p/beta-only plugins not on dev: ost2_bulk_email_from, ost2_search_unreleased_for_staff.
 - Flows that need a logged-in browser, like submitting the report forms.

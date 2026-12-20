@@ -38,11 +38,11 @@ fail-loud, build-time source patch (same approach as ost2_inline_discussion_fix)
     link next to it. The legacy template is client-side JS with no MFE config, so
     the absolute profile base URL (PROFILE_MFE_BASE) is baked in at build time.
 
-PROFILE_MFE_BASE
-----------------
-Must equal this deployment's ACCOUNT_PROFILE_URL / PROFILE_MICROFRONTEND_URL
-*without* the trailing "/u/". For ap.ost2.fyi that is the value below. If you
-ever change the MFE host, update this one constant.
+Profile URL
+-----------
+The MFE link uses getConfig().ACCOUNT_PROFILE_URL at runtime. The legacy link is
+built at image-build time from this box's Tutor config,
+<http(s)>://<MFE_HOST>/profile/u/<username>, so the same file works on every box.
 
 Safety
 ------
@@ -64,15 +64,13 @@ import json
 
 from tutor import hooks
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
-# ---------------------------------------------------------------------------
-# Deployment-specific: base URL of the Profile MFE (no trailing "/u/").
-# Equals ACCOUNT_PROFILE_URL in the MFE config and PROFILE_MICROFRONTEND_URL
-# (minus "/u/") in the LMS settings.
-# ---------------------------------------------------------------------------
-PROFILE_MFE_BASE = "https://apps.dev.ost2.fyi/profile"
-_PROFILE_PREFIX = PROFILE_MFE_BASE + "/u/"
+# The legacy template's profile URL prefix, filled in from Tutor config when the
+# patch is rendered (patch bodies go through Jinja) and handed to the build-time
+# script as OST2_PROFILE_PREFIX.
+_PROFILE_PREFIX_JINJA = '{{ "https" if ENABLE_HTTPS else "http" }}://{{ MFE_HOST }}/profile/u/'
+_PREFIX_PLACEHOLDER = "__OST2_PROFILE_PREFIX__"
 
 ########################################################################
 # Patch 1 -- Discussions MFE: src/discussions/common/AuthorLabel.jsx
@@ -111,10 +109,11 @@ _MFE_EDITS = [
         "  return showUserNameAsLink",
         _MFE_PROFILE_LINK_CONST + "\n\n  return showUserNameAsLink",
     ],
-    # 3) name-is-a-link branch: render it after the existing learner-posts <Link>
+    # 3) name-is-a-link branch: render it after the learner-posts link
+    #    (Verawood wraps that link in an OverlayTrigger unless there's an author label)
     [
-        "        </Link>\n        {labelContents}",
-        "        </Link>\n        {!alert && profileLink}\n        {labelContents}",
+        "        ) : learnerPostsLink }\n        {labelContents}",
+        "        ) : learnerPostsLink }\n        {!alert && profileLink}\n        {labelContents}",
     ],
     # 4) name-is-plain-text branch (anonymous-in-sidebar etc.)
     [
@@ -170,18 +169,22 @@ _LEGACY_PATH = (
 # endorsers (#post-user-display-template). user_url == the 500-ing legacy URL.
 _LEGACY_ANCHOR = '<a href="<%- user_url %>" class="username"><%- username %></a>'
 _LEGACY_REPLACEMENT = (
-    '<a href="' + _PROFILE_PREFIX + '<%- username %>" class="username">'
+    '<a href="' + _PREFIX_PLACEHOLDER + '<%- username %>" class="username">'
     '<%- username %></a>'
-    '<a href="' + _PROFILE_PREFIX + '<%- username %>" '
+    '<a href="' + _PREFIX_PLACEHOLDER + '<%- username %>" '
     'class="username ost2-profile-link" style="margin-left:.25rem">(profile)</a>'
 )
 _LEGACY_MARKER = "ost2-profile-link"
 
 _LEGACY_PATCH_SCRIPT = (
-    "import sys\n"
+    "import os, sys\n"
     "PATH = " + json.dumps(_LEGACY_PATH) + "\n"
     "ANCHOR = " + json.dumps(_LEGACY_ANCHOR) + "\n"
-    "REPLACEMENT = " + json.dumps(_LEGACY_REPLACEMENT) + "\n"
+    "PREFIX = os.environ.get('OST2_PROFILE_PREFIX', '')\n"
+    "if not PREFIX.startswith('http') or not PREFIX.endswith('/profile/u/'):\n"
+    "    sys.stderr.write('ost2 FATAL: bad OST2_PROFILE_PREFIX %r\\n' % PREFIX)\n"
+    "    sys.exit(1)\n"
+    "REPLACEMENT = " + json.dumps(_LEGACY_REPLACEMENT) + ".replace(" + json.dumps(_PREFIX_PLACEHOLDER) + ", PREFIX)\n"
     "MARKER = " + json.dumps(_LEGACY_MARKER) + "\n"
     "with open(PATH, encoding='utf-8') as fh:\n"
     "    src = fh.read()\n"
@@ -224,7 +227,8 @@ hooks.Filters.ENV_PATCHES.add_items(
         (
             "openedx-dockerfile-pre-assets",
             "# OST2: forum author '(profile)' link -- legacy inline discussion template\n"
-            "RUN echo " + _B64_LEGACY + " | base64 -d | python -\n",
+            "RUN echo " + _B64_LEGACY + " | base64 -d"
+            " | OST2_PROFILE_PREFIX='" + _PROFILE_PREFIX_JINJA + "' python -\n",
         ),
     ]
 )
