@@ -20,10 +20,11 @@ re-resolves it; use --no-cache-filter=learning-git when re-deploying the SAME br
 """
 from tutormfe.hooks import MFE_APPS
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 _REPOSITORY = "https://github.com/XenoKovah/frontend-app-learning.git"
-_VERSION = "teak3_6_unenrolled-public-view"
+# Verawood: teak3_6_unenrolled-public-view ported onto release/verawood.2.
+_VERSION = "verawood_1_port_teak3_stack"
 
 
 @MFE_APPS.add()
