@@ -314,8 +314,7 @@ Checked on upg and working:
   enable_instructor_certificate_management, enable_sso, set_parental_consent_age_limit,
   YTAPI_Plugin, registration_custom_fields (Age required in the registration form),
   disable_markdown_safemode, ost2_markdown_xblock_parse_xml (patched at build),
-  ost2_default_grading_policy (cms), disable_studio_course_pagination (MFE config),
-  ost2_handouts (course app registered; build-time gates applied)
+  ost2_default_grading_policy (cms), ost2_handouts (course app registered; build-time gates applied)
 - Routes: ost2_help_page, ost2_lil_stranger (+ `_other_hosts` on studio and apps),
   ost2_report_inappropriate_content, ost2_report_missing_accomplishments,
   ost2_unstarted_enrollment_guard, ost2_student_grade_lookup, ost2_gamification_faq_static,
@@ -325,9 +324,25 @@ Checked on upg and working:
 - ost2_forum_sort_fix: the image installs the fork commit; Learners list and reply order checked in the LMS shell
 
 Not yet checked:
-- The MFE-fork plugins wait for the MFE port: authn, authoring, communications, discussions,
-  learner_dashboard and learning; and beta's ost2_timing_feedback_midclass_nudge.
+- beta's ost2_timing_feedback_midclass_nudge.
 - p/beta-only plugin not on dev: ost2_search_unreleased_for_staff.
+
+Obsolete on Verawood:
+- disable_studio_course_pagination: Verawood's authoring MFE no longer reads
+  `ENABLE_HOME_PAGE_COURSE_API_V2` (upstream removed the flag and the unpaginated v1 call). The
+  authoring fork's `verawood_1_port_teak3_stack` now requests every course in one page instead, so
+  the plugin does nothing there. Disable it at the cutover.
+
+Checked 2026-12-21 (MFE forks): all six MFE-fork plugins (authn, authoring, communications,
+discussions, learner_dashboard, learning) point at `verawood_1_port_teak3_stack`, and the mfe image
+built with them on upg (build_v12, 900 s). The served bundles carry OST2's strings (dashboard
+"Current grade… View Progress page", authn 18-character passwords, communications "Don't send to",
+discussions "Oldest first").
+
+Not a plugin, but needed at the cutover: Verawood turns notifications (the header bell, and
+notification email) ON unless the waffle flags `notifications.disable_notifications` and
+`notifications.disable_email_notifications` are on. Teak's were opt-in, so p has none. Set both
+for everyone (`./manage.py lms waffle_flag <flag> --everyone --create`); done on upg 2026-12-21.
 
 Checked 2026-12-20 (p-only plugins):
 - ost2_bulk_email_from (p copy) and set_default_enrollment are enabled on upg: Tutor 22 still
