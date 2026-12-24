@@ -34,7 +34,11 @@ the discovery search 500s):
     sort fields to edx-search's INDEX_SORTABLES, because edx-search 5 resets the
     index's sortableAttributes to that list whenever an engine first touches the
     index (without this, the reset drops content.display_name and every
-    discovery search 400s with invalid_search_sort). Flip
+    discovery search 400s with invalid_search_sort). Celery workers and
+    management commands never run that request hook, so a course publish or
+    reindex_course still resets the list to ["start"]; the wrapper therefore
+    checks the index's sortableAttributes before each discovery search and
+    restores them (waiting for the task) when they are missing. Flip
     RGG_COURSE_DISCOVERY_SORT to ["start:desc"] for newest-first, or [] to
     disable.
 
@@ -49,7 +53,7 @@ Deploy (LMS-only; course discovery is LMS-served):
 """
 from tutor import hooks
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 # ---------------------------------------------------------------------------
 # Piece 1: ensure `start` is sortable on the discovery index (idempotent).
@@ -117,6 +121,18 @@ def _ost2_install_discovery_sort_patch(sender=None, **_kwargs):
 
     def search(self, *args, **kwargs):
         if self.index_name == discovery_index:
+            # Celery workers and management commands never fire request_started, so
+            # their engines reset sortableAttributes to ["start"] (a course publish
+            # or reindex_course does it). The reset is an async Meilisearch task and
+            # the search does not wait for it, so check, and repair synchronously.
+            index = self.meilisearch_index
+            current = index.get_sortable_attributes()
+            if not set(sortables) <= set(current):
+                _ms.wait_for_task_to_succeed(
+                    _ms.get_meilisearch_client(),
+                    index.update_sortable_attributes(sorted(set(current) | set(sortables))),
+                    timeout_in_ms=30000,
+                )
             kwargs["sort_by"] = sort_by
         return upstream_search(self, *args, **kwargs)
 
