@@ -358,6 +358,24 @@ Checked 2026-12-20 (p-only plugins):
   `node:24-bookworm-slim`. p's `OST2_MFE_NPM_TUNING` throttle isn't needed on upg.
 - Flows that need a logged-in browser, like submitting the report forms.
 
+### beta's Verawood set (branch `verawood_2_beta_plugins`)
+
+The `beta/` copies on this branch are the ones beta runs on Verawood. They were rehearsed on the
+GCP copy of beta (2026-12-24):
+- The five MFE-fork plugins (authn, communications, discussions, learner_dashboard, learning) pin
+  `verawood_1_port_teak3_stack`, as on dev. The learning port carries the mid-class Timing
+  Feedback nudge, which `ost2_timing_feedback_midclass_nudge` switches on for beta only.
+- `ost2_forum_profile_links` is dev's 1.2.0, which reads the profile host from `MFE_HOST`.
+- Enabled on beta: its Teak set minus `ost2_mfe_bookworm_base`, plus
+  `common/ost2_legacy_course_catalog.py`. `ost2_unstarted_enrollment_guard` and
+  `set_default_enrollment` stay dev/p-only.
+- `ost2_search_unreleased_for_staff` still works: edx-search 5 keeps the
+  `SearchFilterGenerator` interface (`field_dictionary`, `filter_dictionary`,
+  `exclude_dictionary`, loaded through `SEARCH_FILTER_GENERATOR`).
+- beta's Teak `OPENEDX_EXTRA_PIP_REQUIREMENTS` pinned DoneXBlock from git. Verawood bundles
+  `done-xblock` 3.0.0 in edx-platform, so the Verawood list drops that pin (55 of beta's
+  courses use the block).
+
 ## Host scripts (`host-scripts/`)
 
 ### ost2_unenroll_report.py — weekly unenrollment-reasons email

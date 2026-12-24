@@ -23,10 +23,11 @@ re-resolves it; use --no-cache-filter=learner-dashboard-git when re-deploying th
 """
 from tutormfe.hooks import MFE_APPS
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 
 _REPOSITORY = "https://github.com/XenoKovah/frontend-app-learner-dashboard.git"
-_VERSION = "teak3_3_ost2-dashboard-customizations"
+# Verawood: teak3_3_ost2-dashboard-customizations ported onto release/verawood.2.
+_VERSION = "verawood_1_port_teak3_stack"
 
 
 @MFE_APPS.add()

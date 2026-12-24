@@ -34,6 +34,7 @@ from tutormfe.hooks import MFE_APPS
 @MFE_APPS.add()
 def _ost2_discussions_default_oldest_sort(mfes):
     mfes["discussions"]["repository"] = "https://github.com/XenoKovah/frontend-app-discussions.git"
-    mfes["discussions"]["version"] = "teak3_3_lil_stranger_empty_image"
+    # Verawood: teak3_3_lil_stranger_empty_image ported onto release/verawood.2.
+    mfes["discussions"]["version"] = "verawood_1_port_teak3_stack"
     mfes["discussions"]["refs"] = "https://api.github.com/repos/XenoKovah/frontend-app-discussions/git/refs/heads"
     return mfes
