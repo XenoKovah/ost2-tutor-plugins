@@ -78,6 +78,7 @@ that box has *enabled* in `~/tutor-venv/bin/tutor plugins list`; p then gained
 | ost2_unstarted_enrollment_guard | ● | ● | — | `dev/`, `p/` (dev=p) |
 | ost2_ga4_conversions | ● | ● | — | `dev/`, `p/` (dev=p) — GA4 conversion events for Google Ads; reports to the box's own GA4 property; mode + API secret are per-box config. dev and p only, **never beta** |
 | ost2_bulk_email_from | — | ● | ● | per-box — bulk-email From (p `noreply@`, beta `noreply2@`; never copy between boxes) |
+| ost2_help_email | — | — | ● | `beta/` — help and support addresses shown to learners are help@ost2.fyi (senders unchanged) |
 | enable_sso | ? | ● | ● | `p/`, `beta/` (p=beta) |
 | set_default_enrollment | ? | ● | ○ | `p/` — beta's disabled copy differs and is not captured |
 | set_parental_consent_age_limit | ? | ● | ● | `p/`, `beta/` (p=beta) |
@@ -141,6 +142,7 @@ per the `dev/` capture). Once dev is re-verified, the dev=p=beta rows are candid
   (`teak3_9_add-component-menu` on all three boxes).
 - **ost2_disable_survey_report** — disable the LMS Django-admin "Open edX Data Sharing Initiative" banner (`SURVEY_REPORT_ENABLE=False`).
 - **ost2_email_ratelimit** — `RateLimitedEmailBackend` to stay under Gmail send throttles.
+- **ost2_help_email** — beta only (Xeno, 2026-12-27): every help or support address Open edX shows (`CONTACT_EMAIL`, `DEFAULT_FEEDBACK_EMAIL`, `TECH_SUPPORT_EMAIL`, `BUGS_EMAIL`, MFE `INFO_EMAIL` and `PASSWORD_RESET_SUPPORT_LINK`) is help@ost2.fyi. Set in the production-settings patches, after Tutor derives the sender addresses from `CONTACT_EMAIL`, so `DEFAULT_FROM_EMAIL` and the other senders stay info@ and `CONTACT_EMAIL` in config.yml is unchanged. Settings-only — `tutor plugins enable` + `tutor config save` + restart lms, cms and the workers.
 - **ost2_bulk_email_from** — set `BULK_EMAIL_DEFAULT_FROM_EMAIL` to the box's SMTP mailbox, so instructor bulk email is From the account that sends it instead of `CONTACT_EMAIL` (info@, which Gmail rewrote anyway because it is not a Send-mail-as alias). Transactional mail (`DEFAULT_FROM_EMAIL`) is unchanged. Settings-only — `tutor plugins enable` + restart lms-worker (and lms/cms).
 - **ost2_forum_sort_fix** — force-install the forum fork with the MySQL child-comment sort fix.
 - **ost2_handouts** — course handouts fix.
