@@ -1,10 +1,11 @@
 """
-Tutor plugin: ost2_help_email (beta.ost2.fyi)
+Tutor plugin: ost2_help_email (all boxes: dev, p, beta)
 
 Points every help and support address Open edX shows at help@ost2.fyi
 (Xeno, 2026-12-27). Before this they all showed CONTACT_EMAIL, info@ost2.fyi.
 
-Tutor's production.py derives these settings from CONTACT_EMAIL near the top.
+Tutor's production.py (Tutor 20 on Teak and 22 on Verawood alike) derives these
+settings from CONTACT_EMAIL near the top.
 The production-settings patches come after that, so this plugin sets only the
 ones Open edX shows as a help or support address:
 
